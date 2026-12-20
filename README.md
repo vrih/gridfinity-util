@@ -46,6 +46,16 @@ The first build takes a few minutes because it compiles Manifold from source. Af
 
 The 3D preview has no anti-aliasing by default, which saves a lot of memory. Set `GRIDFINITY_MSAA` to `2`, `4` or `8` for smoother edges. Memory use rises with the setting and the window's pixel count.
 
+### Install on a Mac
+
+To put it in Applications so it opens from Spotlight, Launchpad or the Dock:
+
+```bash
+scripts/install-macos.sh
+```
+
+The script builds a release version, wraps it in `Gridfinity Planner.app` and copies that to `/Applications`. To install somewhere else, give the folder as an argument, such as `~/Applications`. Run it again to update. Your settings are kept.
+
 Run the tests:
 
 ```bash
@@ -73,6 +83,7 @@ cargo test
 - `crates/gridfinity-app`: the egui app
   - `main.rs`: settings panel, tabs and export
   - `bambu.rs`: finds Bambu Studio and opens a file in it
+- `scripts/install-macos.sh`: builds the Mac app and installs it
   - `view2d.rs`: drawer plan and plate drawings
   - `view3d.rs`: OpenGL 3D preview
 
