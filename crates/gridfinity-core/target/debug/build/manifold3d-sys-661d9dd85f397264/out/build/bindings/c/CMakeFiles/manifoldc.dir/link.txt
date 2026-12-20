@@ -1,2 +1,0 @@
-/usr/bin/ar qc libmanifoldc.a CMakeFiles/manifoldc.dir/manifoldc.cpp.o CMakeFiles/manifoldc.dir/conv.cpp.o CMakeFiles/manifoldc.dir/box.cpp.o CMakeFiles/manifoldc.dir/cross.cpp.o CMakeFiles/manifoldc.dir/rect.cpp.o
-/usr/bin/ranlib libmanifoldc.a
