@@ -5,7 +5,7 @@ use eframe::glow::{self, HasContext};
 use egui::{Rect, Sense, Ui};
 use glam::{Mat4, Vec3};
 use gridfinity_core::geometry::Mesh;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 /// One mesh placed in the scene.
@@ -59,6 +59,8 @@ struct Gpu {
 
 pub struct Viewer {
     gpu: Arc<Mutex<Option<Gpu>>>,
+    /// Mesh keys still in use; the GPU drops other buffers at its next paint.
+    keep: Arc<Mutex<Option<HashSet<String>>>>,
     pub camera: Option<Camera>,
     /// What the camera was last framed on; reframe when this changes.
     pub framed_for: String,
@@ -66,11 +68,16 @@ pub struct Viewer {
 
 impl Default for Viewer {
     fn default() -> Self {
-        Viewer { gpu: Arc::new(Mutex::new(None)), camera: None, framed_for: String::new() }
+        Viewer { gpu: Arc::new(Mutex::new(None)), keep: Arc::new(Mutex::new(None)), camera: None, framed_for: String::new() }
     }
 }
 
 impl Viewer {
+    /// Free GPU buffers for meshes not in `keys` (done on the GL thread at the next paint).
+    pub fn retain(&self, keys: HashSet<String>) {
+        *self.keep.lock().unwrap() = Some(keys);
+    }
+
     /// Draw `instances` (plus an optional flat floor rectangle) into the remaining space of `ui`.
     pub fn show(&mut self, ui: &mut Ui, frame_key: &str, instances: Vec<Instance>, floor: Option<(Rect, [f32; 3])>) {
         let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
@@ -121,6 +128,7 @@ impl Viewer {
 
         let cam = *cam;
         let gpu = self.gpu.clone();
+        let keep = self.keep.clone();
         let floor_inst = floor.map(|(r, c)| {
             let mesh = Arc::new(Mesh {
                 positions: vec![[0.0, 0.0, -0.3], [r.width(), 0.0, -0.3], [r.width(), r.height(), -0.3], [0.0, r.height(), -0.3]],
@@ -140,6 +148,9 @@ impl Viewer {
                     *guard = Some(unsafe { Gpu::new(gl) });
                 }
                 let g = guard.as_mut().unwrap();
+                if let Some(keys) = keep.lock().unwrap().take() {
+                    unsafe { g.retain(gl, &keys) };
+                }
                 let vp = info.viewport_in_pixels();
                 let aspect = vp.width_px as f32 / vp.height_px.max(1) as f32;
                 // Only touch pixels inside both the view and the clip rect.
@@ -248,6 +259,17 @@ impl Gpu {
             gl.delete_shader(s);
         }
         Gpu { program, meshes: HashMap::new() }
+    }
+
+    unsafe fn retain(&mut self, gl: &glow::Context, keys: &HashSet<String>) {
+        self.meshes.retain(|k, &mut (vao, vbo, _)| {
+            let keep = keys.contains(k);
+            if !keep {
+                gl.delete_vertex_array(vao);
+                gl.delete_buffer(vbo);
+            }
+            keep
+        });
     }
 
     unsafe fn upload(&mut self, gl: &glow::Context, key: &str, mesh: &Mesh) {

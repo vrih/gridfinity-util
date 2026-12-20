@@ -5,7 +5,22 @@ A desktop app for making [Gridfinity](https://gridfinity.xyz/) baseplates and bi
 - Enter your drawer size and print bed size. The app fits as many 42 mm grid units as it can, then splits the baseplate into pieces that fit on the bed. It uses as few pieces as it can and keeps them close to the same size.
 - Leftover space can become solid **padding strips** joined to the edge pieces, so the baseplate fills the drawer and can't slide around. You choose where the grid sits (left, centre or right; front, centre or back), and the padding goes on the other sides. You can also fill gaps of 21 mm or more with **half-size cells**, and skip strips too thin to print.
 - Add bins: width × depth × height in units, a divider split, stacking lip, magnet holes and quantity.
-- Everything is packed onto print plates and shown in a drawer plan, a plate view and a 3D preview. Export one 3MF per plate and open them in Bambu Studio (or Orca or PrusaSlicer) with File > Import.
+- Everything is packed onto print plates and shown in a drawer plan, a plate view and a 3D preview.
+- **Open in Bambu Studio** puts every plate in one 3MF and opens it in Bambu Studio in one click. **Save as one 3MF…** saves that file instead, and **Export plate files…** still saves one 3MF per plate.
+
+### The single 3MF
+
+The plates are laid out side by side the way Bambu Studio arranges its plates, and the file lists which part goes on which plate. The file has no printer or filament settings, so Bambu Studio loads it as geometry with your current presets. If it shows only one plate with the other parts beside it, press Arrange (A) and it adds the plates it needs.
+
+Open in Bambu Studio looks for the app here:
+
+| System | Where |
+| --- | --- |
+| macOS | `BambuStudio.app`, through `open -a` |
+| Windows | `Bambu Studio\bambu-studio.exe` under Program Files or `%LOCALAPPDATA%\Programs` |
+| Linux | `bambu-studio` on your `PATH`, then the `com.bambulab.BambuStudio` Flatpak |
+
+If yours is somewhere else, set `BAMBU_STUDIO` to the full path of the program. If the app can't be found, the file is still written to your temp folder and the status bar shows where.
 
 Geometry is built with [Manifold](https://github.com/elalish/manifold), so every mesh is watertight. Your settings are saved between runs.
 
@@ -29,6 +44,8 @@ cargo run --release -p gridfinity-app
 
 The first build takes a few minutes because it compiles Manifold from source. After that the app is at `target/release/gridfinity-app`.
 
+The 3D preview has no anti-aliasing by default, which saves a lot of memory. Set `GRIDFINITY_MSAA` to `2`, `4` or `8` for smoother edges. Memory use rises with the setting and the window's pixel count.
+
 Run the tests:
 
 ```bash
@@ -51,10 +68,11 @@ cargo test
   - `layout.rs`: grid fitting, padding, half cells and splitting into pieces
   - `pack.rs`: packs objects onto print plates (MaxRects, can rotate parts 90°)
   - `geometry.rs`: builds the baseplate and bin solids with Manifold
-  - `threemf.rs`: writes 3MF files
+  - `threemf.rs`: writes 3MF files, one per plate or all plates in one
   - `plan.rs`: turns the settings into pieces, bins and plates
 - `crates/gridfinity-app`: the egui app
   - `main.rs`: settings panel, tabs and export
+  - `bambu.rs`: finds Bambu Studio and opens a file in it
   - `view2d.rs`: drawer plan and plate drawings
   - `view3d.rs`: OpenGL 3D preview
 
