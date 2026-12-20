@@ -1,0 +1,70 @@
+:root {
+  --bg: #f6f5f2;
+  --panel: #ffffff;
+  --ink: #1f2328;
+  --muted: #6a6f76;
+  --line: #dcdad4;
+  --accent: #2f6f5e;
+  --accent-ink: #ffffff;
+  --warn: #9a4a00;
+  --warn-bg: #fff3e0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: baseline; gap: 16px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+h1 { font-size: 18px; margin: 0; }
+.status { color: var(--muted); font-size: 13px; }
+main { flex: 1; display: flex; min-height: 0; }
+aside { width: 360px; overflow-y: auto; padding: 8px 16px 24px; border-right: 1px solid var(--line); background: var(--panel); }
+section > h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 18px 0 8px; }
+label { display: block; font-size: 13px; margin-bottom: 8px; }
+label .unit { color: var(--muted); font-size: 11px; }
+input[type='number'], select { display: block; width: 100%; margin-top: 3px; padding: 5px 7px; font: inherit; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+label.check { display: flex; gap: 8px; align-items: center; }
+.row { display: flex; gap: 10px; }
+.row > label { flex: 1; }
+.hint { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.4; }
+button { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+#bins { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+#bins th { font-weight: 600; color: var(--muted); text-align: left; padding: 2px; }
+#bins td { padding: 2px; }
+#bins input[type='number'] { width: 100%; min-width: 0; padding: 3px 4px; margin: 0; }
+#bins .split { display: flex; gap: 2px; align-items: center; }
+#bins td.c { text-align: center; }
+#bins button { padding: 2px 7px; }
+
+#view { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--line); }
+.tabs button { border-radius: 6px 6px 0 0; border-bottom: none; background: transparent; }
+.tabs button.active { background: var(--panel); border-color: var(--line); font-weight: 600; }
+.tab { flex: 1; overflow: auto; padding: 16px; min-height: 0; }
+.tab.hidden { display: none; }
+#tab-3d { display: flex; flex-direction: column; padding: 0; }
+#tab-3d.hidden { display: none; }
+.toolbar { padding: 8px 16px; display: flex; gap: 12px; }
+.toolbar select { display: inline-block; width: auto; margin-left: 6px; }
+#three { flex: 1; min-height: 300px; position: relative; }
+#warnings:empty { display: none; }
+#warnings { margin: 10px 16px 0; padding: 8px 12px; background: var(--warn-bg); color: var(--warn); border-radius: 6px; font-size: 13px; }
+footer { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+
+#layoutSvg svg { width: 100%; max-height: 62vh; }
+.piece-table { border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.piece-table td, .piece-table th { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.piece-table th { color: var(--muted); font-weight: 600; }
+.plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.plate { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.plate h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.plate ul { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.plate svg { width: 100%; }
+@media (max-width: 800px) {
+  main { flex-direction: column; }
+  aside { width: auto; border-right: none; border-bottom: 1px solid var(--line); max-height: 45vh; }
+}
