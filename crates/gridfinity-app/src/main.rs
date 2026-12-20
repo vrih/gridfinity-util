@@ -32,8 +32,12 @@ fn main() -> eframe::Result {
         };
         eframe::run_native("Gridfinity Planner", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
     };
+    // The anti-aliased framebuffer covers the whole window, so its memory grows
+    // with the sample count (4× at Retina size is well over 100 MB). 2× keeps the
+    // 3D edges smooth for half that; GRIDFINITY_MSAA=0, 4 or 8 overrides it.
+    let samples = std::env::var("GRIDFINITY_MSAA").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
     // Some GPUs/drivers (and virtual displays) have no anti-aliased config; fall back to none.
-    match run(4) {
+    match run(samples) {
         Err(eframe::Error::NoGlutinConfigs(..)) => run(0),
         r => r,
     }
@@ -62,6 +66,8 @@ struct App {
     meshes: HashMap<String, Arc<Mesh>>,
     pending: HashSet<String>,
     jobs: Sender<ObjectDef>,
+    /// Keys of the current plan's objects; the builder skips queued jobs not in it.
+    wanted: Arc<Mutex<HashSet<String>>>,
     done: Receiver<(String, Arc<Mesh>)>,
     viewer: Viewer,
     status: String,
@@ -78,8 +84,15 @@ impl App {
         let (jobs, job_rx) = channel::<ObjectDef>();
         let (done_tx, done) = channel();
         let ctx = cc.egui_ctx.clone();
+        let plan = make_plan(&settings);
+        let wanted = Arc::new(Mutex::new(plan.objects.keys().cloned().collect::<HashSet<_>>()));
+        let still_wanted = wanted.clone();
         std::thread::spawn(move || {
             for obj in job_rx {
+                // Dragging a value queues a build for every step; skip the ones already gone.
+                if !still_wanted.lock().unwrap().contains(&obj.key) {
+                    continue;
+                }
                 let mesh = Arc::new(obj.build_mesh());
                 if done_tx.send((obj.key, mesh)).is_err() {
                     break;
@@ -88,7 +101,6 @@ impl App {
             }
         });
 
-        let plan = make_plan(&settings);
         App {
             settings,
             plan,
@@ -97,11 +109,22 @@ impl App {
             meshes: HashMap::new(),
             pending: HashSet::new(),
             jobs,
+            wanted,
             done,
             viewer: Viewer::default(),
             status: String::new(),
             shots: std::env::var_os("GRIDFINITY_SCREENSHOTS").map(|d| ScreenshotRun::new(PathBuf::from(d))),
         }
+    }
+
+    /// Switch to a new plan and drop meshes it doesn't use, here and on the GPU.
+    fn set_plan(&mut self, plan: Plan) {
+        self.plan = plan;
+        let keys: HashSet<String> = self.plan.objects.keys().cloned().collect();
+        self.meshes.retain(|k, _| keys.contains(k));
+        self.pending.retain(|k| keys.contains(k));
+        self.viewer.retain(keys.iter().filter(|k| self.meshes.contains_key(*k)).cloned().collect());
+        *self.wanted.lock().unwrap() = keys;
     }
 
     /// Queue any of `keys` not yet built. Returns true when all are ready.
@@ -582,7 +605,10 @@ impl eframe::App for App {
         let ctx = &ui.ctx().clone();
         while let Ok((key, mesh)) = self.done.try_recv() {
             self.pending.remove(&key);
-            self.meshes.insert(key, mesh);
+            // A build that finished after the plan moved on isn't needed.
+            if self.plan.objects.contains_key(&key) {
+                self.meshes.insert(key, mesh);
+            }
         }
         if let Some(mut run) = self.shots.take() {
             run.step(self, ctx);
@@ -629,7 +655,7 @@ impl eframe::App for App {
             });
         });
         if changed {
-            self.plan = make_plan(&self.settings);
+            self.set_plan(make_plan(&self.settings));
             self.status.clear();
         }
 

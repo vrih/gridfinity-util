@@ -58,7 +58,7 @@ pub fn model_xml(items: &[Item], title: &str) -> String {
         }
         let id = ids.len() + 1;
         ids.push((it.key, id));
-        let _ = write!(out, "<object id=\"{id}\" type=\"model\" name=\"{}\"><mesh><vertices>\n", esc(it.name));
+        let _ = writeln!(out, "<object id=\"{id}\" type=\"model\" name=\"{}\"><mesh><vertices>", esc(it.name));
         for p in &it.mesh.positions {
             let _ = writeln!(out, "<vertex x=\"{}\" y=\"{}\" z=\"{}\"/>", num(p[0] as f64), num(p[1] as f64), num(p[2] as f64));
         }
@@ -127,7 +127,7 @@ pub fn project_model_xml(plates: &[PlateItems], bed: (f64, f64), title: &str) ->
         let id = next_id;
         next_id += 1;
         meshes.push((it.key, id));
-        let _ = write!(out, "<object id=\"{id}\" type=\"model\" name=\"{}\"><mesh><vertices>\n", esc(it.name));
+        let _ = writeln!(out, "<object id=\"{id}\" type=\"model\" name=\"{}\"><mesh><vertices>", esc(it.name));
         for p in &it.mesh.positions {
             let _ = writeln!(out, "<vertex x=\"{}\" y=\"{}\" z=\"{}\"/>", num(p[0] as f64), num(p[1] as f64), num(p[2] as f64));
         }
