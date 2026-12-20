@@ -2,6 +2,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod bambu;
 mod view2d;
 mod view3d;
 
@@ -131,11 +132,9 @@ impl App {
         }
     }
 
-    fn plate_3mf(&mut self, i: usize) -> std::io::Result<Vec<u8>> {
-        let keys: Vec<String> = self.plan.plates[i].items.iter().map(|it| it.data.key.clone()).collect();
-        self.ensure_meshes_now(&keys);
-        let plate = &self.plan.plates[i];
-        let items: Vec<threemf::Item> = plate
+    /// The 3MF items for plate `i`. Its meshes must already be built.
+    fn plate_items(&self, i: usize) -> Vec<threemf::Item<'_>> {
+        self.plan.plates[i]
             .items
             .iter()
             .map(|it| {
@@ -150,8 +149,46 @@ impl App {
                     depth: obj.d,
                 }
             })
-            .collect();
-        threemf::write_3mf(&items, &plate.name)
+            .collect()
+    }
+
+    fn plate_3mf(&mut self, i: usize) -> std::io::Result<Vec<u8>> {
+        let keys: Vec<String> = self.plan.plates[i].items.iter().map(|it| it.data.key.clone()).collect();
+        self.ensure_meshes_now(&keys);
+        threemf::write_3mf(&self.plate_items(i), &self.plan.plates[i].name)
+    }
+
+    /// Every plate in one 3MF.
+    fn project_3mf(&mut self) -> std::io::Result<Vec<u8>> {
+        let keys: Vec<String> = self.plan.plates.iter().flat_map(|p| &p.items).map(|it| it.data.key.clone()).collect();
+        self.ensure_meshes_now(&keys);
+        let plates: Vec<threemf::PlateItems> =
+            (0..self.plan.plates.len()).map(|i| threemf::PlateItems { name: &self.plan.plates[i].name, items: self.plate_items(i) }).collect();
+        threemf::write_project_3mf(&plates, self.plan.bed, "Gridfinity")
+    }
+
+    fn save_project(&mut self) {
+        let Some(path) = rfd::FileDialog::new().set_file_name("gridfinity.3mf").add_filter("3MF", &["3mf"]).save_file() else { return };
+        self.status = match self.project_3mf().and_then(|d| std::fs::write(&path, d)) {
+            Ok(()) => format!("Saved {}", path.display()),
+            Err(e) => format!("Couldn't save: {e}"),
+        };
+    }
+
+    /// Write every plate to one 3MF in the temp folder and open it in Bambu Studio.
+    fn open_in_bambu(&mut self) {
+        let dir = std::env::temp_dir().join("gridfinity-planner");
+        // A new name each time: the slicer may still have the last one open.
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        let path = dir.join(format!("gridfinity-{stamp}.3mf"));
+        let written = std::fs::create_dir_all(&dir).and_then(|_| self.project_3mf()).and_then(|d| std::fs::write(&path, d));
+        self.status = match written {
+            Err(e) => format!("Couldn't write the 3MF: {e}"),
+            Ok(()) => match bambu::open(&path) {
+                Ok(msg) => msg,
+                Err(e) => format!("{e}. The file is at {}", path.display()),
+            },
+        };
     }
 
     fn file_name(&self, i: usize) -> String {
@@ -557,13 +594,26 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 let n = self.plan.plates.len();
                 if ui
-                    .add_enabled(n > 0, egui::Button::new(RichText::new(format!("Export all {n} plates…")).strong()))
+                    .add_enabled(n > 0, egui::Button::new(RichText::new("Open in Bambu Studio").strong()))
+                    .on_hover_text("Puts every plate in one 3MF and opens it in Bambu Studio")
+                    .clicked()
+                {
+                    self.open_in_bambu();
+                }
+                if ui
+                    .add_enabled(n > 0, egui::Button::new("Save as one 3MF…"))
+                    .on_hover_text("Saves every plate, laid out side by side, in a single 3MF file")
+                    .clicked()
+                {
+                    self.save_project();
+                }
+                if ui
+                    .add_enabled(n > 0, egui::Button::new(format!("Export {n} plate files…")))
                     .on_hover_text("Saves one 3MF per print plate into a folder you choose")
                     .clicked()
                 {
                     self.export_all();
                 }
-                ui.label(RichText::new("One 3MF per print plate, parts laid out to fit. Open them in Bambu Studio with File > Import.").weak());
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(&self.status);
                 });
@@ -660,6 +710,10 @@ impl ScreenshotRun {
             match app.export_all_to(&self.dir) {
                 Ok(n) => eprintln!("exported {n} plates"),
                 Err(e) => eprintln!("export failed: {e}"),
+            }
+            match app.project_3mf().and_then(|d| std::fs::write(self.dir.join("gridfinity-all-plates.3mf"), d)) {
+                Ok(()) => eprintln!("exported all plates as one 3MF"),
+                Err(e) => eprintln!("single-file export failed: {e}"),
             }
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             return;
