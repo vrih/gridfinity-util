@@ -32,10 +32,10 @@ fn main() -> eframe::Result {
         };
         eframe::run_native("Gridfinity Planner", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
     };
-    // The anti-aliased framebuffer covers the whole window, so its memory grows
-    // with the sample count (4× at Retina size is well over 100 MB). 2× keeps the
-    // 3D edges smooth for half that; GRIDFINITY_MSAA=0, 4 or 8 overrides it.
-    let samples = std::env::var("GRIDFINITY_MSAA").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
+    // An anti-aliased framebuffer covers the whole window, so its memory grows
+    // with the sample count (4× at Retina size cost about 250 MB). Off by
+    // default; GRIDFINITY_MSAA=2, 4 or 8 turns it on for smoother 3D edges.
+    let samples = std::env::var("GRIDFINITY_MSAA").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     // Some GPUs/drivers (and virtual displays) have no anti-aliased config; fall back to none.
     match run(samples) {
         Err(eframe::Error::NoGlutinConfigs(..)) => run(0),

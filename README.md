@@ -44,7 +44,7 @@ cargo run --release -p gridfinity-app
 
 The first build takes a few minutes because it compiles Manifold from source. After that the app is at `target/release/gridfinity-app`.
 
-The 3D preview uses 2× anti-aliasing. Set `GRIDFINITY_MSAA` to `0` to turn it off and save memory, or to `4` or `8` for smoother edges. Memory use rises with the setting and the window's pixel count.
+The 3D preview has no anti-aliasing by default, which saves a lot of memory. Set `GRIDFINITY_MSAA` to `2`, `4` or `8` for smoother edges. Memory use rises with the setting and the window's pixel count.
 
 Run the tests:
 
