@@ -1,0 +1,11 @@
+[package]
+name = "gridfinity-core"
+description = "Gridfinity baseplate and bin layout, geometry and 3MF export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+manifold3d = "0.5.1"
+serde = { version = "1", features = ["derive"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }

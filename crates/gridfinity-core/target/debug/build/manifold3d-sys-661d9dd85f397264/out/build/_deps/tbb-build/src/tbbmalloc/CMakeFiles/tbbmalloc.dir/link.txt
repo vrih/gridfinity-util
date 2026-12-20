@@ -1,0 +1,2 @@
+/usr/bin/ar qc ../../../../gnu_13.3_cxx17_64_release/libtbbmalloc.a CMakeFiles/tbbmalloc.dir/backend.cpp.o CMakeFiles/tbbmalloc.dir/backref.cpp.o CMakeFiles/tbbmalloc.dir/frontend.cpp.o CMakeFiles/tbbmalloc.dir/large_objects.cpp.o CMakeFiles/tbbmalloc.dir/tbbmalloc.cpp.o "CMakeFiles/tbbmalloc.dir/__/__/__/tbb-src/src/tbb/itt_notify.cpp.o"
+/usr/bin/ranlib ../../../../gnu_13.3_cxx17_64_release/libtbbmalloc.a

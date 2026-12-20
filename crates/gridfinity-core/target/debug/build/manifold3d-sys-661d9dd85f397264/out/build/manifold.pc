@@ -1,0 +1,12 @@
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=/usr/local/lib
+includedir=/usr/local/include
+
+Name: manifold
+Description: Geometry library for topological robustness
+Version: 4.0.0
+URL: https://github.com/elalish/manifold
+Requires.private: tbb
+Libs: -L${libdir} -lmanifold
+Cflags: -I${includedir}

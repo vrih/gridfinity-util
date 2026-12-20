@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/CMakeFiles/tbb-populate"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/CMakeFiles/tbb-populate.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/CMakeFiles/tbb-populate-complete.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-build.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-configure.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-download.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-install.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-mkdir.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-patch.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-test.rule"
+		},
+		{
+			"file" : "/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/src/tbb-populate-stamp/tbb-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"tbb-populate"
+		],
+		"name" : "tbb-populate"
+	}
+}

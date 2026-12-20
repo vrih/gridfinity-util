@@ -1,0 +1,14 @@
+[package]
+name = "gridfinity-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "persistence", "x11", "wayland", "accesskit", "clipboard"] }
+egui = { version = "0.38", default-features = false }
+glam = "0.34"
+gridfinity-core = { version = "0.1.0", path = "../gridfinity-core" }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rfd = "0.18"
+serde = { version = "1.0.230", features = ["derive"] }

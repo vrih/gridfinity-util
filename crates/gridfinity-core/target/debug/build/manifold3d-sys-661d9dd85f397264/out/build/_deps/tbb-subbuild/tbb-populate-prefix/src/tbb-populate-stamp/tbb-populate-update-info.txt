@@ -1,0 +1,7 @@
+# This is a generated file and its contents are an internal implementation detail.
+# The patch step will be re-executed if anything in this file changes.
+# No other meaning or use of this file is supported.
+
+command (connected)=/usr/bin/cmake;-Dcan_fetch=YES;-P;/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/tmp/tbb-populate-gitupdate.cmake
+command (disconnected)=/usr/bin/cmake;-Dcan_fetch=NO;-P;/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-subbuild/tbb-populate-prefix/tmp/tbb-populate-gitupdate.cmake
+work_dir=/home/user/gridfinity-util/crates/gridfinity-core/target/debug/build/manifold3d-sys-661d9dd85f397264/out/build/_deps/tbb-src

@@ -1,34 +1,38 @@
 # Gridfinity Planner
 
-A browser tool for making [Gridfinity](https://gridfinity.xyz/) baseplates and bins sized to your drawer and your printer.
+A desktop app for making [Gridfinity](https://gridfinity.xyz/) baseplates and bins sized to your drawer and your printer. It's written in Rust with an [egui](https://github.com/emilk/egui) interface and runs on macOS, Windows and Linux.
 
-- Enter your drawer size and print bed size. The tool fits as many 42 mm grid units as it can, then splits the baseplate into pieces that fit on the bed. It uses as few pieces as it can and keeps them close to the same size.
+- Enter your drawer size and print bed size. The app fits as many 42 mm grid units as it can, then splits the baseplate into pieces that fit on the bed. It uses as few pieces as it can and keeps them close to the same size.
 - Leftover space can become solid **padding strips** joined to the edge pieces, so the baseplate fills the drawer and can't slide around. You choose where the grid sits (left, centre or right; front, centre or back), and the padding goes on the other sides. You can also fill gaps of 21 mm or more with **half-size cells**, and skip strips too thin to print.
-- Add bins: width × depth × height in units, stacking lip, divider split, magnet holes and quantity.
-- Everything is packed onto print plates. Download one 3MF per plate, or all of them as a zip, and open them in Bambu Studio (or Orca or PrusaSlicer).
+- Add bins: width × depth × height in units, a divider split, stacking lip, magnet holes and quantity.
+- Everything is packed onto print plates and shown in a drawer plan, a plate view and a 3D preview. Export one 3MF per plate and open them in Bambu Studio (or Orca or PrusaSlicer) with File > Import.
 
-All geometry is built in the browser with [manifold-3d](https://github.com/elalish/manifold), so every mesh is watertight.
+Geometry is built with [Manifold](https://github.com/elalish/manifold), so every mesh is watertight. Your settings are saved between runs.
 
-## Run it
+## Build and run
+
+You need [Rust](https://rustup.rs/), CMake and a C++ compiler. On a Mac, Xcode's command line tools give you the compiler; CMake comes from Homebrew.
 
 ```bash
-npm install
+xcode-select --install
 ```
 
 ```bash
-npm run dev
+brew install cmake
 ```
 
-Then open the URL it prints. To build a static site in `dist/` (it works from any folder or from GitHub Pages):
+Then, from this folder:
 
 ```bash
-npm run build
+cargo run --release -p gridfinity-app
 ```
+
+The first build takes a few minutes because it compiles Manifold from source. After that the app is at `target/release/gridfinity-app`.
 
 Run the tests:
 
 ```bash
-npm test
+cargo test
 ```
 
 ## Geometry notes
@@ -43,9 +47,15 @@ npm test
 
 ## Code layout
 
-- `src/layout.js`: grid fitting, padding, half cells and splitting into pieces (no geometry, easy to test)
-- `src/pack.js`: packs objects onto print plates (MaxRects, can rotate parts 90°)
-- `src/geometry.js`: builds the baseplate and bin solids with manifold-3d
-- `src/threemf.js`: writes 3MF files
-- `src/plan.js`: turns the settings into pieces, bins and plates
-- `src/main.js`, `src/preview.js`: the UI and the three.js preview
+- `crates/gridfinity-core`: the library, with no UI code
+  - `layout.rs`: grid fitting, padding, half cells and splitting into pieces
+  - `pack.rs`: packs objects onto print plates (MaxRects, can rotate parts 90°)
+  - `geometry.rs`: builds the baseplate and bin solids with Manifold
+  - `threemf.rs`: writes 3MF files
+  - `plan.rs`: turns the settings into pieces, bins and plates
+- `crates/gridfinity-app`: the egui app
+  - `main.rs`: settings panel, tabs and export
+  - `view2d.rs`: drawer plan and plate drawings
+  - `view3d.rs`: OpenGL 3D preview
+
+Setting `GRIDFINITY_SCREENSHOTS=<folder>` makes the app step through each view, save a PNG of each and export every plate into that folder, then quit. This is used to check the app without clicking through it.
