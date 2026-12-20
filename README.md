@@ -24,6 +24,16 @@ If yours is somewhere else, set `BAMBU_STUDIO` to the full path of the program. 
 
 Geometry is built with [Manifold](https://github.com/elalish/manifold), so every mesh is watertight. Your settings are saved between runs.
 
+## Screenshots
+
+| Drawer layout | 3D preview |
+| --- | --- |
+| ![Drawer layout, split into pieces that fit the print bed](assets/screenshots/drawer-layout.png) | ![Assembled baseplate in the 3D preview](assets/screenshots/3d-preview.png) |
+
+| Print plates | Bin close-up |
+| --- | --- |
+| ![Baseplates packed onto individual print plates](assets/screenshots/print-plates.png) | ![A single 1x1x3 bin](assets/screenshots/3d-bin.png) |
+
 ## Build and run
 
 You need [Rust](https://rustup.rs/), CMake and a C++ compiler. On a Mac, Xcode's command line tools give you the compiler; CMake comes from Homebrew.
